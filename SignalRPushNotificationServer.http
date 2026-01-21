@@ -1,0 +1,6 @@
+@SignalRPushNotificationServer_HostAddress = http://localhost:5103
+
+GET {{SignalRPushNotificationServer_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

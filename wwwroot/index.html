@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SignalR Push Notifikace - Klient</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>📢 SignalR Push Notifikace</h1>
+        <div class="status-box">
+            <div class="status-indicator" id="statusIndicator"></div>
+            <span id="connectionStatus">Odpojeno</span>
+        </div>
+
+        <div class="info-box">
+            <p><strong>Connection ID:</strong> <span id="connectionId">-</span></p>
+            <p><strong>Stav prohlížeče:</strong> <span id="browserState">Aktivní</span></p>
+        </div>
+
+        <div class="notification-permission">
+            <h3>Povolit systémové notifikace</h3>
+            <p>Pro zobrazení "Always on Top" notifikací je potřeba povolit systémové notifikace Windows.</p>
+            <button id="requestPermissionBtn" class="btn btn-primary">Povolit notifikace</button>
+            <p class="permission-status">Stav: <span id="permissionStatus">Neznámý</span></p>
+        </div>
+
+        <div class="notifications-list">
+            <h3>📬 Přijaté notifikace</h3>
+            <div id="notificationsList"></div>
+        </div>
+
+        <div class="controls">
+            <button id="testNotificationBtn" class="btn btn-secondary">Testovat lokální notifikaci</button>
+        </div>
+    </div>
+
+    <!-- Always-on-top popup notifikace -->
+    <div id="popupNotification" class="popup-notification hidden">
+        <div class="popup-header">
+            <span class="popup-title" id="popupTitle">Notifikace</span>
+            <button class="popup-close" id="popupClose">&times;</button>
+        </div>
+        <div class="popup-body">
+            <p id="popupMessage"></p>
+            <small id="popupTime"></small>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+    <script src="client.js"></script>
+</body>
+</html>

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Odesílání Notifikací</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .admin-container {
+            max-width: 600px;
+            margin: 50px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-send {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-send:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-send:active {
+            transform: translateY(0);
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .quick-templates {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .quick-templates h4 {
+            margin-top: 0;
+            color: #555;
+        }
+
+        .template-btn {
+            display: inline-block;
+            padding: 8px 15px;
+            margin: 5px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .template-btn:hover {
+            background: #5a6268;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <a href="index.html" class="back-link">← Zpět na klienta</a>
+        
+        <h1>🔔 Admin Panel</h1>
+        <p style="color: #666; margin-bottom: 20px;">Odesílání push notifikací všem připojeným klientům</p>
+
+        <div id="alertBox" class="alert"></div>
+
+        <div class="quick-templates">
+            <h4>Rychlé šablony:</h4>
+            <button class="template-btn" onclick="useTemplate('info')">ℹ️ Info</button>
+            <button class="template-btn" onclick="useTemplate('warning')">⚠️ Upozornění</button>
+            <button class="template-btn" onclick="useTemplate('success')">✅ Úspěch</button>
+            <button class="template-btn" onclick="useTemplate('urgent')">🚨 Urgentní</button>
+        </div>
+
+        <form id="notificationForm">
+            <div class="form-group">
+                <label for="title">Titulek notifikace:</label>
+                <input type="text" id="title" name="title" placeholder="Např.: Nová zpráva" required>
+            </div>
+
+            <div class="form-group">
+                <label for="message">Zpráva:</label>
+                <textarea id="message" name="message" placeholder="Zadejte text notifikace..." required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="targetType">Příjemce:</label>
+                <select id="targetType" name="targetType">
+                    <option value="all">Všichni klienti</option>
+                    <option value="specific">Konkrétní klient (Connection ID)</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="connectionIdGroup" style="display: none;">
+                <label for="connectionId">Connection ID:</label>
+                <input type="text" id="connectionId" name="connectionId" placeholder="Zadejte Connection ID">
+            </div>
+
+            <button type="submit" class="btn-send">📤 Odeslat notifikaci</button>
+        </form>
+
+        <div style="margin-top: 30px; padding: 20px; background: #e9ecef; border-radius: 8px;">
+            <h3 style="margin-top: 0;">💡 Návod k použití:</h3>
+            <ol style="color: #555; line-height: 1.8;">
+                <li>Vyplňte titulek a zprávu notifikace</li>
+                <li>Vyberte, zda chcete odeslat všem nebo konkrétnímu klientovi</li>
+                <li>Klikněte na "Odeslat notifikaci"</li>
+                <li>Notifikace se zobrazí jako systémová notifikace Windows + popup v prohlížeči</li>
+            </ol>
+            <p style="color: #999; margin-top: 15px; margin-bottom: 0;">
+                <strong>Tip:</strong> Otevřete klientskou aplikaci v jiném okně nebo záložce pro testování.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('notificationForm');
+        const targetTypeSelect = document.getElementById('targetType');
+        const connectionIdGroup = document.getElementById('connectionIdGroup');
+        const alertBox = document.getElementById('alertBox');
+
+        // Zobrazit/skrýt pole pro Connection ID
+        targetTypeSelect.addEventListener('change', (e) => {
+            if (e.target.value === 'specific') {
+                connectionIdGroup.style.display = 'block';
+                document.getElementById('connectionId').required = true;
+            } else {
+                connectionIdGroup.style.display = 'none';
+                document.getElementById('connectionId').required = false;
+            }
+        });
+
+        // Rychlé šablony
+        window.useTemplate = function(type) {
+            const templates = {
+                info: {
+                    title: 'ℹ️ Informace',
+                    message: 'Toto je informační zpráva pro všechny uživatele.'
+                },
+                warning: {
+                    title: '⚠️ Upozornění',
+                    message: 'Plánovaná údržba systému proběhne dnes večer od 22:00.'
+                },
+                success: {
+                    title: '✅ Úspěch',
+                    message: 'Operace byla úspěšně dokončena!'
+                },
+                urgent: {
+                    title: '🚨 Urgentní upozornění',
+                    message: 'Vyžadována okamžitá pozornost! Zkontrolujte prosím systém.'
+                }
+            };
+
+            if (templates[type]) {
+                document.getElementById('title').value = templates[type].title;
+                document.getElementById('message').value = templates[type].message;
+            }
+        };
+
+        // Zobrazení alertu
+        function showAlert(message, type) {
+            alertBox.textContent = message;
+            alertBox.className = `alert ${type}`;
+            alertBox.style.display = 'block';
+
+            setTimeout(() => {
+                alertBox.style.display = 'none';
+            }, 5000);
+        }
+
+        // Odeslání formuláře
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const title = document.getElementById('title').value;
+            const message = document.getElementById('message').value;
+            const targetType = document.getElementById('targetType').value;
+            const connectionId = targetType === 'specific' ? document.getElementById('connectionId').value : null;
+
+            const payload = {
+                title: title,
+                message: message,
+                connectionId: connectionId
+            };
+
+            try {
+                const response = await fetch('/api/send-notification', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    showAlert('✅ Notifikace byla úspěšně odeslána!', 'success');
+                    form.reset();
+                } else {
+                    showAlert('❌ Chyba při odesílání notifikace.', 'error');
+                }
+            } catch (error) {
+                console.error('Chyba:', error);
+                showAlert('❌ Chyba při komunikaci se serverem.', 'error');
+            }
+        });
+    </script>
+</body>
+</html>
